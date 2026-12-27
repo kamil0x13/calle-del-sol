@@ -80,6 +80,7 @@ function start(read=true){
  done=offer=false
  tray=[]
  order=state.order??generate()
+ order.text=order.text.replaceAll('flotadors','flotadores')
  state.order=order
  save()
  header()
@@ -218,17 +219,17 @@ $('help').onclick=()=>{
  <label><input type="checkbox" id="voice"> Wymawiaj nazwy obrazków</label>
  <label>Tempo <select id="speed"><option value="0.8">Wolniej</option><option value="1">Normalnie</option><option value="1.15">Szybciej</option></select></label>
  <p><button id="testVoice">♫ Test głosu</button></p>
- <label><input id="alternate" type="checkbox"> Alternatywny głos</label>
+ <label><input id="alternate" type="checkbox"> Alternatywny głos systemowy (awaryjny)</label>
  <small id="voiceReport" role="status"></small>
  <p><small>Podróż zapisuje się w tej przeglądarce.</small></p>`)
- $('voiceReport').textContent='Hiszpańskie głosy wykryte przez przeglądarkę: '+cafeSpeech.spanish().length+'. Jeśli nic nie słyszysz, sprawdź głośność multimediów i spróbuj alternatywnego głosu.'
+ $('voiceReport').textContent='Gra ma własne nagrania AI. Jeśli nic nie słyszysz, sprawdź głośność multimediów i wybierz „Sprawdź dźwięk”.'
  $('audioTools').onclick=audioTools
  $('testVoice').onclick=()=>cafeSpeech.say('¡Hola! Un café, por favor.',0,true)
  $('alternate').checked=cafeSpeech.alternate
  $('alternate').onchange=e=>{
    trip.alternate=cafeSpeech.alternate=e.target.checked
    save()
-   $('testVoice').click()
+   cafeSpeech.testSystem()
  }
  for(const id of ['auto','voice','gentle']){
    $(id).checked=trip[id]
@@ -292,9 +293,9 @@ function audioTools(){
  panel('Sprawdź dźwięk',`
  <p>Dotknij po kolei trzech przycisków. Po każdym odczekaj kilka sekund.</p>
  <div style="display:flex;flex-wrap:wrap;gap:10px">
- <button id="tone">1. Sygnał</button><button id="polish">2. Polski</button>
- <button id="spanish">3. Hiszpański</button></div>
- <label><input id="alternate" type="checkbox"> Alternatywny głos hiszpański</label>
+ <button id="tone">1. Sygnał</button><button id="polish">2. Polski (system)</button>
+ <button id="spanish">3. Hiszpański (MP3)</button></div>
+ <label><input id="alternate" type="checkbox"> Alternatywny głos systemowy (awaryjny)</label>
  <p>Przeglądarka zgłasza start i koniec, ale nie wie, czy było słychać dźwięk. Zaznacz, co słyszysz.</p>
  <div id="heard" style="display:flex;gap:10px;flex-wrap:wrap">
  <label><input type="checkbox" value="sygnał">Sygnał</label>
@@ -330,7 +331,7 @@ function audioTools(){
  $('alternate').onchange=e=>{
    trip.alternate=cafeSpeech.alternate=e.target.checked
    save()
-   $('spanish').click()
+   cafeSpeech.testSystem()
  }
  $('copyReport').onclick=async()=>{
    const heard=Array.from($('heard').querySelectorAll('input:checked'),el=>el.value)
@@ -348,7 +349,7 @@ function audioTools(){
 if(new URLSearchParams(location.search).get('audio')==='1'){
  start(false)
  audioTools()
-}else if(cafeSpeech.android){
+}else if(cafeSpeech.android || typeof recordedSpeech!=='undefined'){
  // Run speak() inside the first real tap, even if getVoices() is still empty.
  const welcome=$('welcome')
  welcome.querySelector('button').textContent='Zaczynamy z dźwiękiem →'

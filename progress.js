@@ -9,7 +9,7 @@ const stops=[
  {city:'Málaga',name:'Playa',tag:'Plaża',color:'#138c99',words:'cubo|pala|sombrilla|toalla|flotador|concha|barco|estrella de mar|tabla de surf'}
 ]
 const masculine='plátano limón melocotón lápiz libro cuaderno pincel bolígrafo sobre oso coche robot tren tambor cohete vestido calcetín zapato guante cubo flotador barco'.split(' ')
-const irregular={'limón':'limones','melocotón':'melocotones','lápiz':'lápices','pincel':'pinceles','robot':'robots','tren':'trenes','tambor':'tambores','calcetín':'calcetines','estrella de mar':'estrellas de mar','tabla de surf':'tablas de surf'}
+const irregular={flotador:'flotadores','limón':'limones','melocotón':'melocotones','lápiz':'lápices','pincel':'pinceles','robot':'robots','tren':'trenes','tambor':'tambores','calcetín':'calcetines','estrella de mar':'estrellas de mar','tabla de surf':'tablas de surf'}
 for(const s of stops){
  s.words=s.words.split('|')
  s.single=s.phrases?s.phrases.split('|'):s.words.map(w=>(masculine.includes(w)?'un ':'una ')+w)

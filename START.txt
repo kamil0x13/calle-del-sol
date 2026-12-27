@@ -2,7 +2,7 @@ CALLE DEL SOL
 
 Rozpakuj cały folder i otwórz index.html w Chrome lub Edge.
 Jeśli pojawi się „Zaczynamy”, kliknij, aby włączyć głos.
-Głosy zależą od przeglądarki. Niektóre wymagają internetu.
+Gra zawiera cztery głosy AI i nagrania MP3. Po rozpakowaniu działa bez internetu.
 
 Posłuchaj, wybierz obrazki i naciśnij „Podaj”. Kliknięcie na tacy cofa wybór.
 „Powtórz” pozwala usłyszeć zdanie jeszcze raz. Możesz też odkryć tekst.

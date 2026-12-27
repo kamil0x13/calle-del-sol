@@ -17,7 +17,7 @@ const cafeSpeech = (() => {
     const voices=synth?.getVoices()||[]
     const langs=[...new Set(spanish().map(v=>v.lang))].slice(0,6)
     return [
-      'Calle del Sol · audio 2',
+      'Calle del Sol · audio 3',
       [ua.match(/Android [\d.]+/)?.[0],ua.match(/Chrome\/\d+/)?.[0]].filter(Boolean).join(' ')||'Przeglądarka',
       'TTS: '+(synth?'tak':'nie')+' | głosy: '+voices.length+' | PL: '+voices.filter(v=>/^pl/i.test(v.lang)).length+' | ES: '+spanish().length,
       'Języki ES: '+(langs.join(', ')||'brak na liście'),
@@ -51,11 +51,38 @@ const cafeSpeech = (() => {
     clearTimeout(timer)
     current=null
     replay.classList.remove('speaking')
+    if(typeof recordedSpeech!=='undefined')recordedSpeech.stop()
     synth?.cancel()
   }
   function speak(job){
     // Invalidate the previous utterance before cancel() can fire its callbacks.
     if(current)stop()
+    if(!job.system && !job.lang && typeof recordedSpeech!=='undefined'){
+      current=job
+      log('MP3 → '+job.text)
+      report('')
+      if(!job.product)replay.classList.add('speaking')
+      const active=()=>current===job
+      function fallback(error){
+        if(!active())return
+        clearTimeout(timer)
+        recordedSpeech.stop()
+        current=null
+        replay.classList.remove('speaking')
+        log('MP3: '+error.message)
+        systemVoice({...job})
+      }
+      timer=setTimeout(()=>fallback(Error('Przekroczono czas ładowania')),10000)
+      recordedSpeech.play(job.text,job.id,speed,active,()=>{
+        current=null
+        replay.classList.remove('speaking')
+        log('MP3 koniec')
+      }).then(()=>{if(active())clearTimeout(timer)},fallback)
+      return
+    }
+    systemVoice(job)
+  }
+  function systemVoice(job){
     if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
       log('Brak API syntezy mowy')
       report('Brak syntezy mowy. Otwórz grę bezpośrednio w Chrome lub Edge.')
@@ -144,7 +171,7 @@ const cafeSpeech = (() => {
     if(job.lang || android || spanish().length || waited)play()
     else timer=setTimeout(play,2200)
   }
-  synth?.addEventListener('voiceschanged',()=>{log();if(spanish().length)current?.play()})
+  synth?.addEventListener('voiceschanged',()=>{log();if(spanish().length)current?.play?.()})
   function say(text,id,manual=false){
     if(!enabled && !manual){
       if(current)stop()
@@ -157,7 +184,8 @@ const cafeSpeech = (() => {
     speak({text,id:0,product:true})
   }
   function polish(){speak({text:'Dzień dobry! Słyszysz mnie?',id:0,lang:'pl-PL'})}
-  return {say,product,stop,android,spanish,log,diagnostics,polish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
+  function testSystem(){speak({text:'¡Hola! Un café, por favor.',id:0,system:true})}
+  return {testSystem,say,product,stop,android,spanish,log,diagnostics,polish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
     enabled=value
     if(!enabled){stop();notice.textContent=''}
   },get speed(){return speed},set speed(value){speed=value}}

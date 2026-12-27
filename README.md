@@ -4,7 +4,7 @@ Gra do nauki hiszpańskiego przez słuchanie i wybieranie obrazków. Odwiedź sz
 
 ## Jak zagrać
 
-Otwórz `index.html` w Chrome lub Edge. Gra zapisuje postęp w przeglądarce. Niektóre głosy wymagają internetu. Dźwięk i poziom trudności zmienisz przyciskiem „?”.
+Otwórz `index.html` w Chrome lub Edge. Gra zapisuje postęp w przeglądarce. Gra zawiera cztery hiszpańskie głosy wygenerowane przez AI. Dłuższe zamówienia składa z krótkich nagrań MP3. Głos systemowy służy jako rezerwa. Dźwięk i poziom trudności zmienisz przyciskiem „?”.
 
 ## GitHub Pages
 
