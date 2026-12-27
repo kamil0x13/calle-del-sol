@@ -49,3 +49,33 @@ speech.say('silent',2)
 assert.equal(timers.size,0)
 assert.equal(synth.active,null)
 console.log('OK: rapid transitions, voice loading, late callbacks, retries, product clicks and mute')
+
+// Android must submit speech synchronously even when voices are not ready.
+voices=[]
+const mobile=vm.runInNewContext(fs.readFileSync(__dirname+'/speech.js','utf8')+';cafeSpeech',{
+ window:{speechSynthesis:synth,navigator:{userAgent:'Chrome Android'}},
+ document:{getElementById:()=>status},
+ SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+ setTimeout(fn){timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}
+})
+mobile.say('hola',0)
+const first=synth.active
+assert.equal(first.lang,'es-ES')
+assert.equal(first.voice,undefined)
+voices=[{name:'Español',lang:'es-ES'}]
+const fire=()=>{const fn=[...timers][0];timers.delete(fn);fn()}
+fire()
+fire()
+assert.equal(synth.active.voice,voices[0])
+first.onend()
+assert.equal(timers.size,1)
+synth.active.onstart()
+synth.active.onend()
+assert.equal(timers.size,0)
+mobile.say('agua',1)
+synth.active.onerror({error:'language-unavailable'})
+mobile.say('nuevo',2)
+assert.equal(synth.active.text,'nuevo')
+mobile.stop()
+assert.equal(timers.size,0)
+console.log('OK: Android immediate speech, silent start timeout, alternative voice, stale callbacks')

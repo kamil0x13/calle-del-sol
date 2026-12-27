@@ -1,5 +1,6 @@
 const cafeSpeech = (() => {
   const synth = window.speechSynthesis
+  const android = /Android/i.test(window.navigator?.userAgent || '')
   const notice = document.getElementById('audioNotice')
   const replay = document.getElementById('listen')
   const profiles = [
@@ -8,8 +9,13 @@ const cafeSpeech = (() => {
     {name:'Salome', rate:.92, pitch:1.07},
     {name:'Elena', rate:.89, pitch:.93}
   ]
-  let current, timer, enabled=true, speed=1, waited=false
+  let current, timer, enabled=true, speed=1, waited=false, alternate=false
   const spanish=()=>synth?.getVoices().filter(v=>/^es([-_]|$)/i.test(v.lang)) || []
+  function report(message){
+    notice.textContent=message
+    const test=document.getElementById('voiceReport')
+    if(test)test.textContent=message
+  }
 
   function cast(voices) {
     const pool=[...voices].sort((a,b)=>Number(b.lang==='es-ES')-Number(a.lang==='es-ES'))
@@ -29,8 +35,8 @@ const cafeSpeech = (() => {
   function speak(job){
     // Invalidate the previous utterance before cancel() can fire its callbacks.
     if(current)stop()
-    if(!synth){
-      notice.textContent='Brak syntezy mowy. Spróbuj w Edge lub Chrome.'
+    if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
+      report('Brak syntezy mowy. Otwórz grę bezpośrednio w Chrome lub Edge.')
       return
     }
     current=job
@@ -39,20 +45,23 @@ const cafeSpeech = (() => {
       clearTimeout(timer)
       waited=true
       const voices=spanish()
-      const chosen=cast(voices)[job.id]
+      // Some Android engines work only with lang, without an explicit voice.
+      const byLanguage=android?!alternate:alternate
+      const chosen=byLanguage?null:cast(voices)[job.id]
       const profile=profiles[job.id]
       const u=job.utterance=new SpeechSynthesisUtterance(job.text)
       if(chosen)u.voice=chosen
       u.lang=chosen?.lang || 'es-ES'
       u.rate=profile.rate*speed
-      u.pitch=voices.length>=4 ? 1 : profile.pitch
+      u.pitch=android||voices.length>=4 ? 1 : profile.pitch
+      const active=()=>current===job && job.utterance===u
       function finish(error){
-        if(current!==job)return
+        if(!active())return
         clearTimeout(timer)
         current=null
         replay.classList.remove('speaking')
         if(error){
-          notice.textContent=error==='not-allowed' ? 'Kliknij w grę, aby włączyć dźwięk.' : 'Nie udało się odtworzyć głosu. Sprawdź internet i kliknij „Powtórz”.'
+          report(error==='not-allowed' ? 'Dotknij „Powtórz”, aby włączyć dźwięk.' : android?'Brak głosu. Sprawdź w Androidzie „Zamiana tekstu na mowę” i pobierz język hiszpański. Potem dotknij „Powtórz”.':'Nie udało się odtworzyć głosu. Sprawdź internet i kliknij „Powtórz”.')
           if(error==='not-allowed' && !navigator.userActivation?.hasBeenActive){
             const welcome=document.getElementById('welcome')
             welcome.showModal()
@@ -66,31 +75,40 @@ const cafeSpeech = (() => {
         }
       }
       let started=false
-      u.onstart=()=>{
-        if(current!==job)return
-        started=true
-        notice.textContent=''
-        if(!job.product)replay.classList.add('speaking')
-      }
-      u.onend=()=>finish()
-      u.onerror=e=>{
-        if(current!==job)return
-        if(!started && !job.retried && ['synthesis-failed','network','voice-unavailable'].includes(e.error)){
+      function fail(error){
+        if(!active())return
+        if(!started && !job.retried && error!=='not-allowed'){
           clearTimeout(timer)
           job.retried=true
           job.utterance=null
-          timer=setTimeout(play,350)
+          alternate=!alternate
+          synth.cancel()
+          timer=setTimeout(play,250)
           return
         }
-        finish(e.error)
+        finish(error)
+        if(error==='timeout')synth.cancel()
       }
-      timer=setTimeout(()=>{
-        if(current===job){synth.cancel();finish('timeout')}
-      },15000)
-      synth.speak(u)
+      u.onstart=()=>{
+        if(!active())return
+        started=true
+        clearTimeout(timer)
+        timer=setTimeout(()=>fail('timeout'),20000)
+        report('')
+        if(!job.product)replay.classList.add('speaking')
+      }
+      u.onend=()=>finish()
+      u.onerror=e=>fail(e.error||'synthesis-failed')
+      timer=setTimeout(()=>fail('timeout'),android?3500:9000)
+      try{
+        if(synth.paused)synth.resume()
+        synth.speak(u)
+      }catch(e){
+        fail(e.name==='NotAllowedError'?'not-allowed':'synthesis-failed')
+      }
     }
     job.play=play
-    if(spanish().length || waited)play()
+    if(android || spanish().length || waited)play()
     else timer=setTimeout(play,2200)
   }
   synth?.addEventListener('voiceschanged',()=>{if(spanish().length)current?.play()})
@@ -105,7 +123,7 @@ const cafeSpeech = (() => {
     if(current && !current.product)return
     speak({text,id:0,product:true})
   }
-  return {say,product,stop,get enabled(){return enabled},set enabled(value){
+  return {say,product,stop,android,spanish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
     enabled=value
     if(!enabled){stop();notice.textContent=''}
   },get speed(){return speed},set speed(value){speed=value}}

@@ -29,6 +29,7 @@ const gifts=[
 let tray=[],order,done=false,speaker,phrase,offer=false
 cafeSpeech.enabled=trip.auto
 cafeSpeech.speed=trip.speed
+cafeSpeech.alternate=!!trip.alternate
 $('silent').onclick=()=>{
  trip.auto=trip.voice=false
  cafeSpeech.enabled=false
@@ -36,11 +37,11 @@ $('silent').onclick=()=>{
  $('welcome').close()
  save()
 }
-function react(mood,text){
+function react(mood,text,read=true){
  $('scene').dataset.mood=mood
  $('guest').innerHTML=guest(speaker,mood)
  $('order').textContent=phrase=text
- cafeSpeech.say(text,speaker)
+ if(read)cafeSpeech.say(text,speaker)
 }
 function header(){
  document.querySelector('h1').textContent=here().name
@@ -75,7 +76,7 @@ function showHint(){
  $('status').textContent='Trening bez nagród i kar. Dopasuj tacę do obrazków.'
  save()
 }
-function start(){
+function start(read=true){
  done=offer=false
  tray=[]
  order=state.order??generate()
@@ -86,7 +87,7 @@ function start(){
  $('guest').classList.remove('leaving')
  $('name').textContent=order.test?'★ Inés':names[speaker]
  $('reward').replaceChildren()
- react('neutral',order.text)
+ react('neutral',order.text,read)
  $('clue').innerHTML='<button title="Trening bez nagród i kar">Podpowiedź · trening</button>'
  $('clue').firstChild.onclick=showHint
  $('serve').textContent='Podaj →'
@@ -216,7 +217,18 @@ $('help').onclick=()=>{
  <label><input type="checkbox" id="auto"> Czytaj dialogi</label>
  <label><input type="checkbox" id="voice"> Wymawiaj nazwy obrazków</label>
  <label>Tempo <select id="speed"><option value="0.8">Wolniej</option><option value="1">Normalnie</option><option value="1.15">Szybciej</option></select></label>
+ <p><button id="testVoice">♫ Test głosu</button></p>
+ <label><input id="alternate" type="checkbox"> Alternatywny głos</label>
+ <small id="voiceReport" role="status"></small>
  <p><small>Podróż zapisuje się w tej przeglądarce.</small></p>`)
+ $('voiceReport').textContent='Hiszpańskie głosy wykryte przez przeglądarkę: '+cafeSpeech.spanish().length+'. Jeśli nic nie słyszysz, sprawdź głośność multimediów i spróbuj alternatywnego głosu.'
+ $('testVoice').onclick=()=>cafeSpeech.say('¡Hola! Un café, por favor.',0,true)
+ $('alternate').checked=cafeSpeech.alternate
+ $('alternate').onchange=e=>{
+   trip.alternate=cafeSpeech.alternate=e.target.checked
+   save()
+   $('testVoice').click()
+ }
  for(const id of ['auto','voice','gentle']){
    $(id).checked=trip[id]
    $(id).onchange=e=>{
@@ -274,7 +286,21 @@ function album(place){
  })
 }
 $('album').onclick=()=>album(trip.active)
-start()
+if(cafeSpeech.android){
+ // Run speak() inside the first real tap, even if getVoices() is still empty.
+ const welcome=$('welcome')
+ welcome.querySelector('button').textContent='Zaczynamy z dźwiękiem →'
+ welcome.querySelector('button').onclick=()=>{
+   if(!trip.auto&&!trip.voice)trip.voice=true
+   trip.auto=cafeSpeech.enabled=true
+   welcome.close()
+   cafeSpeech.say(phrase,speaker)
+   save()
+ }
+ welcome.oncancel=e=>e.preventDefault()
+ start(false)
+ welcome.showModal()
+}else start()
 function review(){
  const all=[]
  trip.places.forEach((place,j)=>place?.stats.forEach((stat,i)=>{
