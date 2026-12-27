@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f8a78d"/><stop offset="1" stop-color="#fff5c0"/></linearGradient>
+<g id="block">
+<path fill="currentColor" d="M0 4h270v360H0z"/>
+<path fill="#74424b" d="M-12 5l32-44h230l32 44z"/>
+<path stroke="#fff2d6" stroke-width="12" d="M-8 9h286M0 126h270M0 233h270"/>
+<path stroke="#754354" stroke-width="70" stroke-dasharray="44 31" d="M38 71h195M38 180h195"/>
+<path stroke="#ffd99e" stroke-width="4" d="M60 36v70m75 0V36m75 0v70M60 145v70m75 0v-70m75 0v70"/>
+<path stroke="#513757" stroke-width="7" d="M22 96h226M22 113h226M22 203h226M22 220h226"/>
+<path stroke="#513757" stroke-width="19" stroke-dasharray="4 10" d="M24 104h224M24 211h224"/>
+<path fill="#73525c" d="M30 360v-66a45 45 0 0190 0v66m30 0v-66a45 45 0 0190 0v66"/>
+</g>
+<g id="tower">
+<path fill="#ffddaa" d="M0 324V58H140V324"/>
+<path fill="#474562" d="M-12 67Q-7-12 70-12T152 67"/>
+<path stroke="#4d4054" stroke-width="7" d="M70-10v-48"/>
+<circle cx="70" cy="-35" r="11" fill="#ffc360"/>
+<circle cx="70" cy="122" r="42" stroke="#97504a" stroke-width="9" fill="#fff5ca"/>
+<path fill="none" stroke="#603b44" stroke-width="6" d="M70 91v32l20 12M-8 70h156M0 181h140"/>
+<path stroke="#934c48" stroke-width="97" stroke-dasharray="22 18" d="M20 249h102"/>
+</g>
+<g id="lamp" stroke="#423448" stroke-width="9"><path d="M0 0v-232M-32-225h64L0-258Z"/><path fill="#ffdf73" d="M-26-222h52l-10 57h-32z"/><path d="M0-257v-10M-14-2l14-81L14-2Z"/></g>
+</defs>
+<path fill="url(#sun)" d="M0 0h1440v440H0z"/>
+<circle fill="#fff5be" cx="1010" cy="138" r="75"/>
+<path fill="#dc8b76" d="M0 280L400 145 690 280 1200 170 1440 250V440H0Z"/>
+<path fill="#ecb487" d="M0 364h1440v76H0z"/>
+<use href="#block" color="#fdb581" transform="translate(292 204)scale(.52)"/>
+<use href="#block" color="#d87057" transform="translate(1020 197)scale(.55)"/>
+<use href="#tower" x="206" y="107"/><use href="#tower" x="1105" y="107"/>
+<use href="#block" color="#d97358" transform="translate(-65 63)"/>
+<use href="#block" color="#ce6850" transform="translate(1240 63)"/>
+<use href="#lamp" x="162" y="440"/><use href="#lamp" x="1278" y="440"/>
+<path fill="none" stroke="#86413b" stroke-width="4" d="M0 90Q210 239 459 74M981 74Q1230 239 1440 90"/>
+<path fill="none" stroke="#ffe46e" stroke-width="21" stroke-dasharray="19 38" d="M0 101Q210 250 459 85M981 85Q1230 250 1440 101"/>
+</svg>

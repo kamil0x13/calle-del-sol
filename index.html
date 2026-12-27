@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calle del Sol • Español</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="row"><button id="map">Mapa</button><div class="brand"><small id="city"></small><h1></h1></div><div class="space"></div><div id="money"></div><button id="album">Słowa</button><button id="shop">Sklep</button><button id="help" aria-label="Jak grać i ustawienia">?</button></div></header>
+<nav><div id="progress"><div><b id="level"></b><span id="xp"></span><div id="track"><div id="fill"></div></div></div>
+<button id="goals"><span id="stars"></span><span id="goal"></span></button><span id="combo"></span></div></nav>
+<main>
+<section id="scene">
+<div class="awning"></div>
+<div id="decor"></div><div class="conversation">
+<div id="guest"></div>
+<div class="bubble">
+<div class="row"><strong id="name"></strong><div class="space"></div><button id="listen" aria-label="Powtórz wypowiedź"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q5 4 0 8m3-11q8 7 0 14"/></svg> Powtórz</button></div>
+<div id="order" lang="es" aria-live="polite"></div>
+<div id="clue"></div>
+</div></div></section>
+<section class="wood">
+<div id="reward" role="status"></div><div id="products"></div>
+<div class="tray row"><div class="label">Taca</div><div id="items"></div><button id="undo" aria-label="Cofnij" title="Cofnij">↶</button><button id="serve">Podaj →</button></div>
+<div id="audioNotice" role="status"></div><div id="status" role="status"></div>
+</section>
+</main>
+<dialog><button id="close" aria-label="Zamknij">×</button><div id="content"></div></dialog>
+<dialog id="welcome">
+<div id="postcard"><h2>☀ Calle del Sol</h2></div>
+<p>Posłuchaj po hiszpańsku, kliknij obrazek i podaj. Zbierz sześć pieczątek z podróży!</p>
+<button autofocus>Zaczynamy →</button>
+<button id="silent">Graj bez dźwięku</button>
+</dialog>
+<script src="art.js"></script><script src="icons.js"></script><script src="speech.js"></script><script src="progress.js"></script><script src="game.js"></script>
+</html>
