@@ -31,7 +31,7 @@ const recordedSpeech = (() => {
       const request=new Promise((ok,fail)=>{
         script.onload=ok
         script.onerror=()=>fail(Error('Nie udało się pobrać '+script.src))
-        script.src='shop'+shop+'-audio.js'
+        script.src='shop'+shop+'-audio.js?v=words18'
         document.head.append(script)
       })
       pending.set(shop,request.catch(e=>{pending.delete(shop);script.remove();throw e}))
@@ -51,8 +51,10 @@ const recordedSpeech = (() => {
     context ||= new (window.AudioContext||window.webkitAudioContext)()
     const ready=context.resume()
     let clips=resolve(text,id)
-    if(!clips && trip.active){
-      await Promise.all([ready,load(trip.active)])
+    const shop=stops.findIndex(s=>s.words.includes(normalize(text)))
+    const pack=shop<0?trip.active:shop
+    if(!clips && pack){
+      await Promise.all([ready,load(pack)])
       clips=resolve(text,id)
     }else await ready
     if(!active())return

@@ -3,7 +3,7 @@ const localStorage={getItem:k=>localStorage[k]??null,setItem:(k,v)=>localStorage
 const ctx=vm.createContext({localStorage})
 vm.runInContext(['art.js','icons.js','progress.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n;'),ctx)
 const run=code=>vm.runInContext(code,ctx)
-assert.equal(run('art.length'),54)
+assert.equal(run('art.length+additions.length'),108)
 assert(!run('visit(2)'))
 assert(!run('visit(1)'))
 for(const gentle of [true,false]){
@@ -25,15 +25,33 @@ for(const gentle of [true,false]){
   let turns=0
   while(run('state.stars<5')){
     const o=run('state.order=generate()')
-    assert(o.target.length<=4&&o.target.length>0)
+    assert(o.target.length<=run('traySize()')&&o.target.length>0)
     assert(run('state.order.target.every(i=>menu().includes(i))'))
+    assert(o.buttons.length<=9 && o.target.every(i=>o.buttons.includes(i)))
     assert(!o.text.includes('undefined'))
     assert(run('settle(state.order,state.order.target).ok'))
     assert(++turns<=85)
   }
-  assert.equal(run('state.stats.filter(s=>s.seen).length'),9)
+  assert.equal(run('state.stats.filter(s=>s.seen).length'),18)
   assert.equal(run('state.level'),15)
  }
  assert.equal(run('trip.places.reduce((a,b)=>a+b.stars,0)'),30)
 }
-console.log('OK: 54 words, 6 stops, 30 stars in both modes')
+run('state=blank();trip.learned=0')
+assert(run('showSpanish(0)'))
+run('settle({target:[0]},[0])')
+assert(!run('showSpanish(0)'))
+run('settle({target:[0]},[1])')
+assert(run('showSpanish(0) && showSpanish(1)'))
+run('settle({target:[0]},[0])')
+assert(!run('showSpanish(0)'))
+for(let n=1;n<=5;n++){
+ run('state.level=numberLevel['+n+'];state.stats.forEach(x=>x.seen=true);state.order=generate()')
+ assert.equal(run('state.order.number'),n)
+ assert.equal(run('state.order.target.length'),n)
+ run('settle(state.order,[])')
+ assert.equal(run('(state.order=generate()).number'),n)
+ run('settle(state.order,state.order.target)')
+ assert.equal(run('trip.learned'),n)
+}
+console.log('OK: 108 words, 6 stops, 30 stars in both modes')

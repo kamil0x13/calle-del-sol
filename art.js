@@ -6,7 +6,7 @@ const art=[
 `<path stroke="#3b8c81" fill="none" stroke-width="6" d="M56 61 72 9h18"/><path fill="#ffaf23" d="M19 30h62l-8 57q-23 6-46 0z"/><path stroke="#ffe89a" stroke-width="6" d="M32 42l4 31"/><circle fill="#ffac20" cx="24" cy="29" r="20"/><circle stroke="#ffe699" fill="none" cx="24" cy="29" r="15"/><path stroke="#ffe699" d="M24 15v28M10 29h28M14 19l20 20m0-20L14 39"/>`,
 `<path fill="#dd8436" d="M11 70q-7-5 2-17 16-23 56-23 20 1 21 15v25q0 12-36 13T11 70z"/><path fill="#ffbf59" d="M11 62Q3 36 42 21t48 22q-5 29-79 19z"/><path stroke="#fff1b1" stroke-width="6" fill="none" d="M25 35q14 1 15 13m0-22q11 0 16 15m-1-20q12 2 15 13"/>`
 ]
-function icon(i,place=trip.active){return `<svg viewBox="0 0 100 100" stroke="#5b3023" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse fill="#b566342e" stroke="none" cx="50" cy="87" rx="42" ry="7"/>${art[place*9+i]}</svg>`}
+function icon(i,place=trip.active){return `<svg viewBox="0 0 100 100" stroke="#5b3023" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse fill="#b566342e" stroke="none" cx="50" cy="87" rx="42" ry="7"/>${i<9?art[place*9+i]:extraArt(place*9+i-9)}</svg>`}
 function guest(n,mood='neutral'){
 const happy=mood==='happy', angry=mood==='angry',sad=mood==='sad'
 const [hair,skin,shirt]=[['#542b25','#ffbf8a','#169987'],['#34252a','#c48057','#e9573f'],['#ae4826','#ffd4a4','#7799cf'],['#563326','#eea575','#efa527']][n]

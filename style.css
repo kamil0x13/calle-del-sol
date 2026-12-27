@@ -340,3 +340,16 @@ header button{padding:5px;font-size:12px}
 #products button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 #products .caption{text-wrap:balance;margin-block-start:auto}
 @media(max-width:580px){#products svg{height:clamp(28px,calc(5.7dvh - 11px),45px)}}
+
+.number{background:#ffe5a0;border-radius:12px;padding:4px 8px;white-space:nowrap}
+#clue svg{min-width:0;max-width:16%}
+#items{min-width:0}
+#items button{min-width:0;aspect-ratio:1;height:auto}
+#items svg{display:block;margin:auto}
+@media(max-width:600px){
+ .tray .label{display:none}
+ #items button{flex:1;max-width:45px}
+ #serve,#undo{white-space:nowrap;flex-shrink:0}
+ #clue{gap:2px}
+ #products .caption{max-width:100%;overflow-wrap:anywhere}
+}

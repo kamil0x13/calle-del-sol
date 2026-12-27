@@ -61,3 +61,12 @@ p('#ff975a','M50 6Q57 6 63 35L93 40Q94 46 69 61L77 89Q74 93 50 73L23 89Q18 89 31
 turn(29,p('#42c1c6','M50 3Q84 22 65 91H35Q16 22 50 3Z')+p(gold,'M44 10L50 3 56 10 55 91H45Z')+l('M31 60L69 48M32 72L68 60'))
 )
 }
+
+function extraArt(index){
+ const [word,,emoji]=additions[index]
+ if(word==='pizarra')return '<rect x="7" y="13" width="86" height="66" rx="4" fill="#df975a"/><rect x="14" y="20" width="72" height="52" fill="#226051"/><path d="M25 57l9-24 9 24m-15-8h12m10-4h18m-9-9v18M64 70h12" stroke="white" fill="none"/>'
+ if(word==='carta')return '<rect x="20" y="7" width="60" height="80" fill="#fffcf0"/><path d="M31 22h19m-19 13h36M31 47h36m-36 12h26"/><circle cx="69" cy="69" r="13" fill="#ef625c"/>'
+ if(word==='camisa')return '<path d="M32 13h36l24 17-5 53H72V44v43H28V44v39H13L8 30Z" fill="#e1f6ff"/><path d="M50 28v59M32 13l18 15-12 9zm36 0L50 28l12 9z" fill="#59aacc"/><path d="M56 42v4m0 9v4m0 9v4"/>'
+ if(word==='tostada')return '<path d="M20 85V42C-16 4 116 4 80 42V85Z" fill="#cf792a"/><path d="M27 77V39C-2 12 102 12 73 39V77Z" fill="#ffe1a1"/><rect x="36" y="36" width="26" height="18" rx="4" fill="#ffcc21"/>'
+ return '<text x="50" y="76" stroke="none" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="75">'+emoji+'</text>'
+}

@@ -1,6 +1,6 @@
 # Calle del Sol
 
-Gra do nauki hiszpańskiego przez słuchanie i wybieranie obrazków. Odwiedź sześć miejsc w Sewilli, Madrycie i Máladze. Zbierz sześć pieczątek i poznaj 54 słowa.
+Gra do nauki hiszpańskiego przez słuchanie i wybieranie obrazków. Odwiedź sześć miejsc w Sewilli, Madrycie i Máladze. Zbierz sześć pieczątek i poznaj 108 słów.
 
 ## Jak zagrać
 

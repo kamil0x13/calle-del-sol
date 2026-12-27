@@ -8,12 +8,12 @@ for(let shop=0;shop<6;shop++){
   if(shop)run('shop'+shop+'-audio.js')
   vm.runInContext(`{
     trip.active=${shop}
-    state=blank()
+    state=blank();trip.learned=5
     const check=(line,id)=>assert(recordedSpeech.resolve(line,id),id+' / '+line)
-    for(let id=0;id<4;id++){
+    for(const id of [0,1,3]){
       for(const [i,word] of here().words.entries()){
         check(word,id)
-        for(let n=1;n<=3;n++){
+        for(let n=1;n<=5;n++){
           const item=quantity(i,n)
           for(const prefix of ['Quería ','No he pedido eso. Quería ','Solo pedí ',n===1?'Me falta ':'Me faltan '])check(prefix+item,id)
           check(item+', por favor.',id)
@@ -29,9 +29,11 @@ for(let shop=0;shop<6;shop++){
           state.xp=state.count===39?30:0
           const order=generate()
           check(order.text,order.test?1:id)
+          check(order.text,customer(order))
+          check('Quería '+describe(order.target),customer(order))
         }
       }
     }
   }`,scope)
 }
-console.log('OK: 4 voices, 6 shops, quantities, reactions and 14400 orders')
+console.log('OK: 6 shops, quantities, reactions and 10800 orders')

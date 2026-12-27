@@ -16,7 +16,7 @@ const captions={
  'estrella de mar':'rozgwiazda','tabla de surf':'deska surfingowa'
 }
 function picture(i,place=trip.active){
- const pl=captions[stops[place].words[i]]
+ const pl=i>=9?additions[place*9+i-9][1]:captions[stops[place].words[i]]
  return icon(i,place)+'<span class="caption" lang="pl">'+pl+'</span>'
 }
 const scenes=['plaza.svg','madrid.svg','malaga.svg']
@@ -63,11 +63,11 @@ function header(){
  $('scene').classList.toggle('royal',trip.bought.includes(4))
 }
 function renderTray(){
- $('items').innerHTML=Array.from({length:4},(_,j)=>j<tray.length?`<button ${done?'disabled':''} aria-label="Usuń ${here().words[tray[j]]}">${icon(tray[j])}</button>`:'<button disabled aria-label="Puste miejsce"></button>').join('')
+ $('items').innerHTML=Array.from({length:traySize()},(_,j)=>j<tray.length?`<button ${done?'disabled':''} aria-label="Usuń ${here().words[tray[j]]}">${icon(tray[j])}</button>`:'<button disabled aria-label="Puste miejsce"></button>').join('')
  Array.from($('items').children).forEach((el,j)=>el.onclick=()=>{tray.splice(j,1);renderTray()})
  $('undo').disabled=done||!tray.length
  $('serve').disabled=!done&&!tray.length
- for(const el of $('products').children)el.disabled=done||tray.length===4
+ for(const el of $('products').children)el.disabled=done||tray.length===traySize()
 }
 function showHint(){
  order.hint=true
@@ -80,12 +80,10 @@ function start(read=true){
  done=offer=false
  tray=[]
  order=state.order??generate()
- order.text=order.text.replaceAll('flotadors','flotadores')
  state.order=order
  save()
  header()
- speaker=order.test?1:state.count%4
- $('guest').classList.remove('leaving')
+ speaker=customer(order)
  $('name').textContent=order.test?'★ Inés':names[speaker]
  $('reward').replaceChildren()
  react('neutral',order.text,read)
@@ -97,14 +95,18 @@ function start(read=true){
    $('order').innerHTML='<button id="reveal">♫ Pokaż tekst</button>'
    $('reveal').onclick=()=>{$('order').textContent=phrase;order.listen=false;save()}
  }
- if(order.intro){
+ if(order.number){
+   const n=order.number
+   $('clue').innerHTML='<b class="number">'+n+' · '+numbers[n]+'</b>'+order.target.map(i=>icon(i)).join('')
+   $('status').textContent='Policz obrazki. Kliknij produkt '+(n===1?'raz':n+' razy')+' i podaj. Bez kar.'
+ }else if(order.intro){
    $('clue').innerHTML=icon(order.target[0])+'<span>Nowe słowo</span>'
    $('status').textContent='Kliknij podświetlony obrazek i podaj. Tu nie tracisz punktów.'
  }else if(order.hint)showHint()
  const available=order.buttons??menu()
  $('products').style.setProperty('--count',available.length)
  $('products').dataset.size=available.length
- $('products').innerHTML=available.map(i=>`<button class="${order.intro&&i===order.target[0]?'focus':''}" lang="es" aria-label="${here().words[i]}">${picture(i)}${order.hidden?'':here().words[i]}</button>`).join('')
+ $('products').innerHTML=available.map(i=>`<button class="${order.intro&&i===order.target[0]?'focus':''}" lang="es" aria-label="${here().words[i]}">${picture(i)}${showSpanish(i)?here().words[i]:''}</button>`).join('')
  Array.from($('products').children).forEach((el,i)=>el.onclick=()=>{
    const p=available[i]
    tray.push(p);renderTray()
@@ -142,7 +144,7 @@ $('serve').onclick=()=>{
  }
  const result=document.createElement('span')
  result.className=r.ok?'won':'lost'
- result.textContent=practice?(order.intro?here().words[order.target[0]]:'Trening'):r.ok?(r.star?'★ Brawo!':'+'+r.cash+' €'):trip.gentle?'0 €':r.cash+' €  ·  '+r.xp+' XP'
+ result.textContent=practice?(order.number?numbers[order.number]:order.intro?here().words[order.target[0]]:'Trening'):r.ok?(r.star?'★ Brawo!':'+'+r.cash+' €'):trip.gentle?'0 €':r.cash+' €  ·  '+r.xp+' XP'
  $('reward').replaceChildren(result)
  if(r.ok&&(r.star||(!practice&&trip.combo%5===0)))celebrate()
  const next=availableNext()
@@ -178,7 +180,7 @@ modal.oncancel=()=>cafeSpeech.stop()
 modal.onclose=()=>{if(offer){offer=false;$('serve').textContent='Dalej →'}}
 function showMap(){
  const total=seals()
- const message=trip.places.every(p=>p?.stars===5)?'🏆 ¡Enhorabuena! Cała trasa ukończona. Masz 30 gwiazdek i 54 słowa w albumie.':total===6?'¡Enhorabuena! Masz wszystkie pieczątki. Zdobądź po pięć gwiazdek w każdym miejscu.':'Pierwsza gwiazdka daje pieczątkę. Z nią i monetami otworzysz kolejne miejsce.'
+ const message=trip.places.every(p=>p?.stars===5)?'🏆 ¡Enhorabuena! Cała trasa ukończona. Masz 30 gwiazdek i 108 słów w albumie.':total===6?'¡Enhorabuena! Masz wszystkie pieczątki. Zdobądź po pięć gwiazdek w każdym miejscu.':'Pierwsza gwiazdka daje pieczątkę. Z nią i monetami otworzysz kolejne miejsce.'
  panel('☀ Calle del Sol',`<div class="summary"><span>Pieczątki ${total}/6</span><span>${trip.cash} €</span></div><p>${message}</p><div id="route"></div>`,true)
  scenes.forEach((image,j)=>{
    const city=document.createElement('section')
@@ -189,7 +191,7 @@ function showMap(){
      const label=place?(i===trip.active?'Tu jesteś':'Odwiedź'):ready(i)?'Otwórz · '+price[i]+' €':!trip.places[i-1]?.stars?'★ w '+stops[i-1].name:'Brakuje '+(price[i]-trip.cash)+' €'
      btn.disabled=!place&&!ready(i)
      btn.className=i===trip.active?'current':place?'open':''
-     btn.innerHTML=`${place?.stars?'<i class="seal">✓</i>':''}${icon([0,5,2,8,2,2][i],i)}<div><strong>${stop.name}</strong><small>${stop.tag}</small>${place?'<b>'+mark(place)+'</b>':'<b>'+price[i]+' €</b>'}</div><span>${label}</span>`
+     btn.innerHTML=`${place?.stars?'<i class="seal">✓</i>':''}${icon([0,5,2,8,2,2][i],i)}<div><strong>${stop.name}</strong><small>${stop.tag} · ${place?.stats.filter(s=>s.seen).length||0}/18</small>${place?'<b>'+mark(place)+'</b>':'<b>'+price[i]+' €</b>'}</div><span>${label}</span>`
      btn.onclick=()=>{
        if(!visit(i))return
        if(btn.className==='current'&&!done){modal.close();return}
@@ -212,7 +214,7 @@ $('goals').onclick=()=>{
 }
 $('help').onclick=()=>{
  panel('Jak grać?',`<button id="audioTools">Sprawdź dźwięk</button><p>Posłuchaj i kliknij obrazki. Dwie sztuki? Kliknij dwa razy. Zdejmij przedmiot, klikając go na tacy. Masz jedną próbę.</p>
- <p>Nowe słowa i podpowiedzi to nauka bez nagród i kar. „Powtórz” możesz naciskać do woli.</p>
+ <p>Na półce mieści się do 9 z 18 produktów. Hiszpański podpis znika po trafieniu i wraca po pomyłce. Nowe słowa, liczby i podpowiedzi to nauka bez nagród i kar. „Powtórz” możesz naciskać do woli.</p>
  <label><input id="gentle" type="checkbox"> Łagodna gra</label>
  <small>Włączona • błąd przerywa serię, próba trwa 3 zamówienia.<br>Wyłączona • tracisz też do 3 € i 10 XP, próba trwa 5 zamówień.</small>
  <label><input type="checkbox" id="auto"> Czytaj dialogi</label>
@@ -266,7 +268,7 @@ function shop(){
 $('shop').onclick=shop
 function album(place){
  const seen=trip.places.reduce((sum,p)=>sum+(p?.stats.filter(s=>s.seen).length||0),0)
- panel('Słowa · '+seen+'/54','<button id="review">♫ Powtórka ze słuchu</button><p>Kliknij obrazek i posłuchaj. Gwiazdki pokazują, jak często trafiasz.</p><div id="tabs"></div><div id="cards"></div>')
+ panel('Słowa · '+seen+'/108','<button id="review">♫ Powtórka ze słuchu</button><p>Kliknij obrazek i posłuchaj. Gwiazdki pokazują, jak często trafiasz.</p><div id="tabs"></div><div id="cards"></div>')
  $('review').disabled=seen<3
  if(seen<3)$('review').textContent='Powtórka od 3 słów'
  $('review').onclick=review
