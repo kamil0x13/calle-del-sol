@@ -1,6 +1,7 @@
 const cafeSpeech = (() => {
   const synth = window.speechSynthesis
-  const android = /Android/i.test(window.navigator?.userAgent || '')
+  const ua=window.navigator?.userAgent || ''
+  const android = /Android/i.test(ua)
   const notice = document.getElementById('audioNotice')
   const replay = document.getElementById('listen')
   const profiles = [
@@ -11,6 +12,25 @@ const cafeSpeech = (() => {
   ]
   let current, timer, enabled=true, speed=1, waited=false, alternate=false
   const spanish=()=>synth?.getVoices().filter(v=>/^es([-_]|$)/i.test(v.lang)) || []
+  const events=[]
+  function diagnostics(){
+    const voices=synth?.getVoices()||[]
+    const langs=[...new Set(spanish().map(v=>v.lang))].slice(0,6)
+    return [
+      'Calle del Sol · audio 2',
+      [ua.match(/Android [\d.]+/)?.[0],ua.match(/Chrome\/\d+/)?.[0]].filter(Boolean).join(' ')||'Przeglądarka',
+      'TTS: '+(synth?'tak':'nie')+' | głosy: '+voices.length+' | PL: '+voices.filter(v=>/^pl/i.test(v.lang)).length+' | ES: '+spanish().length,
+      'Języki ES: '+(langs.join(', ')||'brak na liście'),
+      'Auto: '+enabled+' | wariant: '+(alternate?2:1)+' | pauza: '+!!synth?.paused,
+      ...events
+    ].join('\n')
+  }
+  function log(event){
+    if(event)events.push(event)
+    if(events.length>16)events.shift()
+    const output=document.getElementById('soundLog')
+    if(output?.id==='soundLog')output.textContent=diagnostics()
+  }
   function report(message){
     notice.textContent=message
     const test=document.getElementById('voiceReport')
@@ -27,6 +47,7 @@ const cafeSpeech = (() => {
     return assigned.map((v,i)=>v || pool.shift() || voices[i%voices.length])
   }
   function stop(){
+    if(current)log('Przerwano: '+current.text)
     clearTimeout(timer)
     current=null
     replay.classList.remove('speaking')
@@ -36,6 +57,7 @@ const cafeSpeech = (() => {
     // Invalidate the previous utterance before cancel() can fire its callbacks.
     if(current)stop()
     if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
+      log('Brak API syntezy mowy')
       report('Brak syntezy mowy. Otwórz grę bezpośrednio w Chrome lub Edge.')
       return
     }
@@ -47,16 +69,20 @@ const cafeSpeech = (() => {
       const voices=spanish()
       // Some Android engines work only with lang, without an explicit voice.
       const byLanguage=android?!alternate:alternate
-      const chosen=byLanguage?null:cast(voices)[job.id]
+      const chosen=job.lang||byLanguage?null:cast(voices)[job.id]
       const profile=profiles[job.id]
       const u=job.utterance=new SpeechSynthesisUtterance(job.text)
       if(chosen)u.voice=chosen
-      u.lang=chosen?.lang || 'es-ES'
-      u.rate=profile.rate*speed
+      u.lang=job.lang || chosen?.lang.replace('_','-') || 'es-ES'
+      u.rate=job.lang?1:profile.rate*speed
       u.pitch=android||voices.length>=4 ? 1 : profile.pitch
       const active=()=>current===job && job.utterance===u
+      const stamp=Date.now()
+      const label=u.lang+' '+(chosen?(chosen.localService?'lokalny':'sieciowy'):'system')
+      log(label+' → '+job.text)
       function finish(error){
         if(!active())return
+        if(!error)log(label+' koniec '+(Date.now()-stamp)+' ms')
         clearTimeout(timer)
         current=null
         replay.classList.remove('speaking')
@@ -77,11 +103,14 @@ const cafeSpeech = (() => {
       let started=false
       function fail(error){
         if(!active())return
-        if(!started && !job.retried && error!=='not-allowed'){
+        log(label+' błąd: '+error+' ('+(Date.now()-stamp)+' ms)')
+        if(!started && !job.lang && !job.retried && error!=='not-allowed'){
           clearTimeout(timer)
           job.retried=true
           job.utterance=null
           alternate=!alternate
+          const toggle=document.getElementById('alternate')
+          if(toggle)toggle.checked=alternate
           synth.cancel()
           timer=setTimeout(play,250)
           return
@@ -92,12 +121,16 @@ const cafeSpeech = (() => {
       u.onstart=()=>{
         if(!active())return
         started=true
+        log(label+' start '+(Date.now()-stamp)+' ms')
         clearTimeout(timer)
         timer=setTimeout(()=>fail('timeout'),20000)
         report('')
         if(!job.product)replay.classList.add('speaking')
       }
-      u.onend=()=>finish()
+      u.onend=()=>{
+        if(!started && Date.now()-stamp<100)fail('end-without-start')
+        else finish()
+      }
       u.onerror=e=>fail(e.error||'synthesis-failed')
       timer=setTimeout(()=>fail('timeout'),android?3500:9000)
       try{
@@ -108,10 +141,10 @@ const cafeSpeech = (() => {
       }
     }
     job.play=play
-    if(android || spanish().length || waited)play()
+    if(job.lang || android || spanish().length || waited)play()
     else timer=setTimeout(play,2200)
   }
-  synth?.addEventListener('voiceschanged',()=>{if(spanish().length)current?.play()})
+  synth?.addEventListener('voiceschanged',()=>{log();if(spanish().length)current?.play()})
   function say(text,id,manual=false){
     if(!enabled && !manual){
       if(current)stop()
@@ -123,7 +156,8 @@ const cafeSpeech = (() => {
     if(current && !current.product)return
     speak({text,id:0,product:true})
   }
-  return {say,product,stop,android,spanish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
+  function polish(){speak({text:'Dzień dobry! Słyszysz mnie?',id:0,lang:'pl-PL'})}
+  return {say,product,stop,android,spanish,log,diagnostics,polish,get alternate(){return alternate},set alternate(value){alternate=value},get enabled(){return enabled},set enabled(value){
     enabled=value
     if(!enabled){stop();notice.textContent=''}
   },get speed(){return speed},set speed(value){speed=value}}

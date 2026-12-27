@@ -210,7 +210,7 @@ $('goals').onclick=()=>{
  $('travel').onclick=showMap
 }
 $('help').onclick=()=>{
- panel('Jak grać?',`<p>Posłuchaj i kliknij obrazki. Dwie sztuki? Kliknij dwa razy. Zdejmij przedmiot, klikając go na tacy. Masz jedną próbę.</p>
+ panel('Jak grać?',`<button id="audioTools">Sprawdź dźwięk</button><p>Posłuchaj i kliknij obrazki. Dwie sztuki? Kliknij dwa razy. Zdejmij przedmiot, klikając go na tacy. Masz jedną próbę.</p>
  <p>Nowe słowa i podpowiedzi to nauka bez nagród i kar. „Powtórz” możesz naciskać do woli.</p>
  <label><input id="gentle" type="checkbox"> Łagodna gra</label>
  <small>Włączona • błąd przerywa serię, próba trwa 3 zamówienia.<br>Wyłączona • tracisz też do 3 € i 10 XP, próba trwa 5 zamówień.</small>
@@ -222,6 +222,7 @@ $('help').onclick=()=>{
  <small id="voiceReport" role="status"></small>
  <p><small>Podróż zapisuje się w tej przeglądarce.</small></p>`)
  $('voiceReport').textContent='Hiszpańskie głosy wykryte przez przeglądarkę: '+cafeSpeech.spanish().length+'. Jeśli nic nie słyszysz, sprawdź głośność multimediów i spróbuj alternatywnego głosu.'
+ $('audioTools').onclick=audioTools
  $('testVoice').onclick=()=>cafeSpeech.say('¡Hola! Un café, por favor.',0,true)
  $('alternate').checked=cafeSpeech.alternate
  $('alternate').onchange=e=>{
@@ -286,7 +287,68 @@ function album(place){
  })
 }
 $('album').onclick=()=>album(trip.active)
-if(cafeSpeech.android){
+let testContext
+function audioTools(){
+ panel('Sprawdź dźwięk',`
+ <p>Dotknij po kolei trzech przycisków. Po każdym odczekaj kilka sekund.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:10px">
+ <button id="tone">1. Sygnał</button><button id="polish">2. Polski</button>
+ <button id="spanish">3. Hiszpański</button></div>
+ <label><input id="alternate" type="checkbox"> Alternatywny głos hiszpański</label>
+ <p>Przeglądarka zgłasza start i koniec, ale nie wie, czy było słychać dźwięk. Zaznacz, co słyszysz.</p>
+ <div id="heard" style="display:flex;gap:10px;flex-wrap:wrap">
+ <label><input type="checkbox" value="sygnał">Sygnał</label>
+ <label><input type="checkbox" value="PL">Polski</label>
+ <label><input type="checkbox" value="ES">Hiszpański</label></div>
+ <button id="copyReport">Kopiuj raport</button>
+ <pre id="soundLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.35 monospace;background:#fffaf0;padding:10px;border-radius:12px;user-select:text"></pre>
+ <small>Raport jest tylko tutaj. Możesz go skopiować lub zrobić zrzut ekranu.</small>`)
+ cafeSpeech.log()
+ $('tone').onclick=async()=>{
+   cafeSpeech.stop()
+   try{
+     const Context=window.AudioContext||window.webkitAudioContext
+     testContext??=new Context()
+     const ctx=testContext
+     cafeSpeech.log('Sygnał: '+ctx.state)
+     if(ctx.state!=='running')await ctx.resume()
+     const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
+     osc.frequency.setValueAtTime(523,t)
+     osc.frequency.setValueAtTime(659,t+.32)
+     gain.gain.setValueAtTime(0,t)
+     gain.gain.linearRampToValueAtTime(.12,t+.03)
+     gain.gain.linearRampToValueAtTime(0,t+.75)
+     osc.connect(gain).connect(ctx.destination)
+     osc.onended=()=>{osc.disconnect();gain.disconnect();cafeSpeech.log('Sygnał: koniec, '+ctx.state)}
+     osc.start(t)
+     osc.stop(t+.76)
+   }catch(e){cafeSpeech.log('Sygnał: '+e.name)}
+ }
+ $('polish').onclick=cafeSpeech.polish
+ $('spanish').onclick=()=>cafeSpeech.say('¡Hola! Un café, por favor.',0,true)
+ $('alternate').checked=cafeSpeech.alternate
+ $('alternate').onchange=e=>{
+   trip.alternate=cafeSpeech.alternate=e.target.checked
+   save()
+   $('spanish').click()
+ }
+ $('copyReport').onclick=async()=>{
+   const heard=Array.from($('heard').querySelectorAll('input:checked'),el=>el.value)
+   const answer='Zaznaczone: '+(heard.join(', ')||'brak')
+   const btn=$('copyReport')
+   try{
+     await navigator.clipboard.writeText(cafeSpeech.diagnostics()+'\n'+answer)
+     btn.textContent='Skopiowano ✓'
+   }catch{
+     btn.textContent='Zaznacz tekst lub zrób zrzut'
+     $('soundLog').textContent=cafeSpeech.diagnostics()+'\n'+answer
+   }
+ }
+}
+if(new URLSearchParams(location.search).get('audio')==='1'){
+ start(false)
+ audioTools()
+}else if(cafeSpeech.android){
  // Run speak() inside the first real tap, even if getVoices() is still empty.
  const welcome=$('welcome')
  welcome.querySelector('button').textContent='Zaczynamy z dźwiękiem →'
